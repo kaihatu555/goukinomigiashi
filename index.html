@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="次世代営業支援システム 豪鬼の右足 — セッション起動画面" />
+  <title>豊鬼の右足 | Gouki-Migiasi</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       CSS カスタムプロパティ（config.js THEME に対応）
+    ===================================================================== */
+    :root {
+      --gold: #ffd700;
+      --blue: #00bfff;
+      --bg: #0a0a1a;
+      --surface: #141428;
+      --surface-alt: #1e1e3c;
+      --border: #2a2a50;
+      --text-primary: #f0f0ff;
+      --text-secondary: #a0a0cc;
+      --danger: #ff4444;
+      --success: #00e676;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-gold: 0 0 20px rgba(255, 215, 0, 0.4);
+      --shadow-blue: 0 0 20px rgba(0, 191, 255, 0.4);
+      --shadow-dark: 0 4px 32px rgba(0, 0, 0, 0.7);
+      --font-main: 'Inter', 'Noto Sans JP', sans-serif;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =====================================================================
+       リセット & ベース
+    ===================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0, 191, 255, 0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 80% 100%, rgba(255, 215, 0, 0.05) 0%, transparent 70%);
+    }
+
+    /* =====================================================================
+       ヘッダー
+    ===================================================================== */
+    .app-header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .app-header__title {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, var(--gold) 0%, #fff8c0 50%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .app-header__sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .app-header__sep {
+      width: 80px;
+      height: 2px;
+      margin: 16px auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--blue), transparent);
+      border: none;
+    }
+
+    /* =====================================================================
+       カード（共通）
+    ===================================================================== */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-dark);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    .card:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    .card__title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card__title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    /* =====================================================================
+       フォーム要素
+    ===================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group--full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .form-input,
+    .form-select {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.12);
+    }
+
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a0a0cc' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    .form-select option {
+      background: var(--surface-alt);
+    }
+
+    /* =====================================================================
+       キャリブレーションエリア
+    ===================================================================== */
+    .spell-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      min-height: 80px;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+      border-left: 3px solid var(--gold);
+    }
+
+    /* 録音ボタン */
+    .btn-record {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--blue);
+      border-radius: var(--radius-md);
+      color: var(--blue);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition), color var(--transition);
+    }
+
+    .btn-record:hover {
+      background: rgba(0, 191, 255, 0.08);
+      box-shadow: var(--shadow-blue);
+    }
+
+    .btn-record.is-recording {
+      background: rgba(0, 191, 255, 0.12);
+      border-color: var(--blue);
+      color: var(--blue);
+      box-shadow: var(--shadow-blue);
+      animation: pulse-blue 1.4s ease-in-out infinite;
+    }
+
+    .btn-record .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .btn-record.is-recording .rec-dot {
+      background: var(--danger);
+      animation: blink 0.9s ease infinite;
+    }
+
+    /* =====================================================================
+       プログレスゲージ
+    ===================================================================== */
+    .progress-area {
+      margin-top: 24px;
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-step__label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.1em;
+    }
+
+    .progress-step__label span:last-child {
+      color: var(--gold);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+      transition: width 0.3s ease;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+    }
+
+    .progress-step.is-done .progress-fill {
+      background: linear-gradient(90deg, var(--success), #a8ff78);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
+    }
+
+    .progress-step__badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .progress-step.is-done .progress-step__badge {
+      color: var(--success);
+    }
+
+    .progress-step.is-active .progress-step__badge {
+      color: var(--blue);
+    }
+
+    /* =====================================================================
+       起動ボタン
+    ===================================================================== */
+    .launch-wrap {
+      width: 100%;
+      max-width: 680px;
+      animation: fadeUp 0.5s 0.3s ease both;
+    }
+
+    .btn-launch {
+      display: block;
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #1a1400 0%, #2a2000 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-xl);
+      color: var(--gold);
+      font-family: var(--font-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: not-allowed;
+      opacity: 0.4;
+      transition: opacity var(--transition), box-shadow var(--transition), transform var(--transition), background var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-launch::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.06), rgba(0, 191, 255, 0.06));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .btn-launch.is-ready {
+      opacity: 1;
+      cursor: pointer;
+      box-shadow: var(--shadow-gold), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      animation: glow-pulse 2.5s ease-in-out infinite;
+    }
+
+    .btn-launch.is-ready:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 0 36px rgba(255, 215, 0, 0.6), var(--shadow-dark);
+    }
+
+    .btn-launch.is-ready:hover::before {
+      opacity: 1;
+    }
+
+    .btn-launch.is-ready:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* =====================================================================
+       アニメーション
+    ===================================================================== */
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse-blue {
+
+      0%,
+      100% {
+        box-shadow: 0 0 12px rgba(0, 191, 255, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 28px rgba(0, 191, 255, 0.7);
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.2;
+      }
+    }
+
+    @keyframes glow-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
+      }
+    }
+
+    /* =====================================================================
+       ステータスバー
+    ===================================================================== */
+    .status-bar {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      text-align: center;
+      min-height: 1.4em;
+      transition: color var(--transition);
+    }
+
+    .status-bar.ok {
+      color: var(--success);
+    }
+
+    .status-bar.warn {
+      color: var(--gold);
+    }
+
+    .status-bar.error {
+      color: var(--danger);
+    }
+
+    /* =====================================================================
+       レスポンシブ
+    ===================================================================== */
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 22px 16px;
+      }
+    }
+
+    /* =====================================================================
+       画面切り替え構造
+    ===================================================================== */
+    .screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .screen.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    /* セットアップ画面（デフォルト表示）*/
+    #screen-setup {
+      padding: 40px 16px 80px;
+    }
+
+    /* セッション画面（起動後）*/
+    #screen-session {
+      position: fixed;
+      inset: 0;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      background: #0a0a1a;
+    }
+
+    #screen-session.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       セッションHUD
+    ===================================================================== */
+    #session-canvas {
+      display: block;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .session-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(10, 10, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .session-hud__title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      background: linear-gradient(90deg, var(--gold), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .session-hud__meta {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.1em;
+      display: flex;
+      gap: 20px;
+    }
+
+    .session-hud__meta span {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .session-hud__vol {
+      width: 60px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .session-hud__vol-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .btn-add-node {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 28px;
+      background: rgba(20, 20, 40, 0.9);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-xl);
+      color: var(--gold);
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      z-index: 20;
+      transition: box-shadow var(--transition), transform var(--transition);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .btn-add-node:hover {
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 0 32px rgba(255, 215, 0, 0.6);
+    }
+
+    /* =====================================================================
+       フローティングアクションボタン群（セッション左下）
+    ===================================================================== */
+    .fab-group {
+      position: fixed;
+      bottom: 90px;
+      left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 20;
+    }
+
+    .fab {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(14, 14, 30, 0.92);
+      backdrop-filter: blur(10px);
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .fab:hover {
+      transform: scale(1.1);
+    }
+
+    .fab--scan {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .fab--scan:hover {
+      box-shadow: 0 0 24px rgba(0, 191, 255, 0.6);
+    }
+
+    .fab--fortune {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .fab--fortune:hover {
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.6);
+    }
+
+    /* =====================================================================
+       モーダル共通
+    ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      width: 90%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-dark);
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .modal__title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal__title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .modal__close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color var(--transition);
+    }
+
+    .modal__close:hover {
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       名刺モーダル専用
+    ===================================================================== */
+    #card-modal .modal {
+      position: relative;
+    }
+
+    .card-preview {
+      width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #000;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .card-preview.has-image {
+      display: block;
+    }
+
+    .ocr-loading {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      display: none;
+    }
+
+    .ocr-loading.is-active {
+      display: block;
+    }
+
+    /* カメラプレビュー */
+    .cam-preview-wrap {
+      position: relative;
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .cam-preview-wrap.is-active {
+      display: block;
+    }
+
+    #cam-video {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    #cam-snap-canvas {
+      display: none;
+    }
+
+    .btn-shutter {
+      width: 100%;
+      padding: 11px;
+      margin-top: 10px;
+      background: rgba(0, 191, 255, 0.1);
+      border: 1px solid var(--blue);
+      border-radius: var(--radius-md);
+      color: var(--blue);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      transition: box-shadow var(--transition);
+    }
+
+    .btn-shutter:hover {
+      box-shadow: var(--shadow-blue);
+    }
+
+    .scan-source-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .scan-source-btns button {
+      flex: 1;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+    }
+
+    .scan-source-btns button.active,
+    .scan-source-btns button:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* =====================================================================
+       占いモーダル専用
+    ===================================================================== */
+    .fortune-result {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .fortune-result.is-visible {
+      display: block;
+    }
+
+    .fortune-card {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.06), rgba(0, 191, 255, 0.06));
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .fortune-card__zodiac {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    .fortune-card__type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      margin-bottom: 10px;
+    }
+
+    .fortune-card__msg {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .fortune-card__color {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.1em;
+    }
+
+    .fortune-card__color strong {
+      color: var(--gold);
+    }
+
+    .strategy-panel {
+      background: rgba(255, 68, 68, 0.06);
+      border: 1px solid rgba(255, 68, 68, 0.2);
+      border-left: 3px solid #ff4444;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-top: 12px;
+    }
+
+    .strategy-panel__label {
+      font-size: 0.65rem;
+      color: #ff8888;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .strategy-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .strategy-row dt {
+      flex-shrink: 0;
+      width: 80px;
+      color: #ff8888;
+      font-weight: 700;
+    }
+
+    .strategy-row dd {
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .strategy-keywords {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .strategy-keyword {
+      padding: 2px 10px;
+      background: rgba(255, 68, 68, 0.12);
+      border: 1px solid rgba(255, 68, 68, 0.3);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: #ffaaaa;
+    }
+
+    .btn-fortune-analyze {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #1a1400, #2a2000);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      color: var(--gold);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: box-shadow var(--transition);
+    }
+
+    .btn-fortune-analyze:hover {
+      box-shadow: var(--shadow-gold);
+    }
+
+    .fortune-voice-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+    }
+
+    .fortune-voice-btn.is-listening {
+      border-color: var(--blue);
+      color: var(--blue);
+      animation: pulse-blue 1.4s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       保存ボタン共通
+    ===================================================================== */
+    .btn-modal-save {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(0, 191, 255, 0.1), rgba(255, 215, 0, 0.1));
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      color: var(--gold);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: box-shadow var(--transition);
+    }
+
+    .btn-modal-save:hover {
+      box-shadow: var(--shadow-gold);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================================
+       画面: セットアップ（起動前）
+  ====================================================================== -->
+  <div id="screen-setup" class="screen">
+    <header class="app-header" role="banner">
+      <h1 class="app-header__title">豪鬼の右足</h1>
+      <p class="app-header__sub">Gouki-Migiasi &mdash; Sales Intelligence System</p>
+      <hr class="app-header__sep" />
+    </header>
+
+    <!-- ① 商談設定エリア -->
+    <section class="card" aria-labelledby="section-config">
+      <h2 class="card__title" id="section-config">商談設定</h2>
+
+      <div class="form-grid">
+        <!-- 担当者選択 -->
+        <div class="form-group">
+          <label class="form-label" for="select-member">担当者</label>
+          <select class="form-select" id="select-member">
+            <option value="">選択してください</option>
+            <!-- manager.js が MEMBERS から動的生成 -->
+          </select>
+        </div>
+
+        <!-- 商談モード -->
+        <div class="form-group">
+          <label class="form-label" for="select-mode">商談モード</label>
+          <select class="form-select" id="select-mode">
+            <option value="">選択してください</option>
+            <!-- manager.js が MODES から動的生成 -->
+          </select>
+        </div>
+
+        <!-- 会社名 -->
+        <div class="form-group">
+          <label class="form-label" for="input-company">会社名</label>
+          <input class="form-input" id="input-company" type="text" placeholder="株式会社○○" autocomplete="organization" />
+        </div>
+
+        <!-- 先方人数 -->
+        <div class="form-group">
+          <label class="form-label" for="input-count">先方人数</label>
+          <input class="form-input" id="input-count" type="number" min="1" max="99" placeholder="1" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ② キャリブレーションエリア -->
+    <section class="card" aria-labelledby="section-calibration">
+      <h2 class="card__title" id="section-calibration">声紋キャリブレーション</h2>
+
+      <!-- 起動呪文テキスト -->
+      <div class="spell-box" id="spell-text" aria-live="polite">
+        <!-- manager.js が SPELL_SETTINGS から挿入 -->
+      </div>
+
+      <!-- 録音ボタン -->
+      <button class="btn-record" id="btn-record" type="button" aria-pressed="false">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span class="btn-record__label">録音開始 — 呪文を2回読み上げてください</span>
+      </button>
+
+      <!-- プログレスゲージ -->
+      <div class="progress-area" aria-label="キャリブレーション進捗">
+        <div class="progress-steps">
+
+          <!-- STEP 1: 周波数同期 -->
+          <div class="progress-step" id="step-1" role="group" aria-labelledby="step-1-label">
+            <div class="progress-step__label">
+              <span id="step-1-label">1回目 — 周波数同期</span>
+              <span id="step-1-pct">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
+              aria-labelledby="step-1-label">
+              <div class="progress-fill" id="fill-1"></div>
+            </div>
+            <div class="progress-step__badge" id="badge-1">STANDBY</div>
+          </div>
+
+          <!-- STEP 2: 声紋固定 -->
+          <div class="progress-step" id="step-2" role="group" aria-labelledby="step-2-label">
+            <div class="progress-step__label">
+              <span id="step-2-label">2回目 — 声紋固定</span>
+              <span id="step-2-pct">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
+              aria-labelledby="step-2-label">
+              <div class="progress-fill" id="fill-2"></div>
+            </div>
+            <div class="progress-step__badge" id="badge-2">LOCKED</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /#screen-setup -->
+
+  <!-- =====================================================================
+       画面: セッション（起動後 8:2 キャンバス）
+  ====================================================================== -->
+  <div id="screen-session" class="screen" aria-label="商談セッション画面">
+
+    <!-- HUD -->
+    <div class="session-hud" role="banner">
+      <div class="session-hud__title">豪鬼の右足 // LIVE SESSION</div>
+      <div class="session-hud__meta">
+        <div>担当: <span id="hud-member">—</span></div>
+        <div>モード: <span id="hud-mode">—</span></div>
+        <div>顧客: <span id="hud-client">—</span></div>
+        <div>
+          <div class="session-hud__vol" aria-label="マイク音量">
+            <div class="session-hud__vol-fill" id="hud-vol"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインキャンバス（8:2 描画エンジン） -->
+    <canvas id="session-canvas" aria-label="アンチグラビティマインドマップ"></canvas>
+
+    <!-- フローティングアクションボタン群 -->
+    <div class="fab-group" id="fab-group">
+      <!-- 名刺スキャン -->
+      <button class="fab fab--scan" id="btn-scan-card" type="button" title="名刺スキャン" aria-label="名刺スキャン">
+        📷
+      </button>
+      <!-- 占い -->
+      <button class="fab fab--fortune" id="btn-fortune" type="button" title="運勢占い" aria-label="運勢占い">
+        🔮
+      </button>
+    </div>
+
+  </div><!-- /#screen-session -->
+
+  <!-- =====================================================================
+       モーダル: 名刺スキャン確認
+  ====================================================================== -->
+  <div class="modal-overlay" id="card-modal" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+    <div class="modal" style="position:relative">
+      <button class="modal__close" id="card-modal-close" aria-label="閉じる">✕</button>
+      <div class="modal__title" id="card-modal-title">📷 名刺スキャン</div>
+
+      <!-- スキャン元選択 -->
+      <div class="scan-source-btns">
+        <button id="btn-scan-file" class="active">📂 画像を選択</button>
+        <button id="btn-scan-cam">📹 カメラで撮影</button>
+      </div>
+
+      <!-- ファイル選択（隠し input） -->
+      <input type="file" id="scan-file-input" accept="image/*" style="display:none" />
+
+      <!-- カメラプレビュー -->
+      <div class="cam-preview-wrap" id="cam-preview-wrap">
+        <video id="cam-video" autoplay playsinline muted></video>
+        <canvas id="cam-snap-canvas"></canvas>
+        <button class="btn-shutter" id="btn-shutter" type="button">📸 撮影する</button>
+      </div>
+
+      <!-- OCR解析中インジケーター -->
+      <div class="ocr-loading" id="ocr-loading">
+        <div style="margin-bottom:8px;font-size:1.5rem;">⚙️</div>
+        OCR解析中…<br>
+        <span style="font-size:0.7rem;color:var(--text-secondary)">数秒かかる場合があります</span>
+      </div>
+
+      <!-- 名刺画像プレビュー -->
+      <img class="card-preview" id="card-img-preview" alt="名刺画像" />
+
+      <!-- 手修正フォーム -->
+      <div id="card-form">
+        <div class="form-grid">
+          <div class="form-group form-group--full">
+            <label class="form-label" for="cf-company">会社名</label>
+            <input class="form-input" id="cf-company" type="text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cf-name">氏名</label>
+            <input class="form-input" id="cf-name" type="text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cf-title">役職</label>
+            <input class="form-input" id="cf-title" type="text" />
+          </div>
+          <div class="form-group form-group--full">
+            <label class="form-label" for="cf-email">メールアドレス</label>
+            <input class="form-input" id="cf-email" type="email" />
+          </div>
+          <div class="form-group form-group--full">
+            <label class="form-label" for="cf-phone">電話番号</label>
+            <input class="form-input" id="cf-phone" type="tel" />
+          </div>
+        </div>
+        <button class="btn-modal-save" id="btn-card-save" type="button">
+          ✓ 名刺データを確定してキャンバスへ
+        </button>
+      </div>
+    </div>
+  </div><!-- /#card-modal -->
+
+  <!-- =====================================================================
+       モーダル: 占い
+  ====================================================================== -->
+  <div class="modal-overlay" id="fortune-modal" role="dialog" aria-modal="true" aria-labelledby="fortune-modal-title">
+    <div class="modal" style="position:relative">
+      <button class="modal__close" id="fortune-modal-close" aria-label="閉じる">✕</button>
+      <div class="modal__title" id="fortune-modal-title">🔮 運勢プロファイリング</div>
+
+      <!-- 生年月日入力 -->
+      <div class="form-group">
+        <label class="form-label" for="fortune-birthdate">生年月日</label>
+        <input class="form-input" id="fortune-birthdate" type="date" min="1940-01-01" max="2010-12-31" />
+      </div>
+
+      <!-- 音声入力ボタン -->
+      <button class="fortune-voice-btn" id="btn-fortune-voice" type="button">
+        🎤 音声で入力する（「19××年××月××日」と話してください）
+      </button>
+
+      <!-- 解析ボタン -->
+      <button class="btn-fortune-analyze" id="btn-fortune-run" type="button">
+        ✨ 運勢を占う
+      </button>
+
+      <!-- 占い結果 -->
+      <div class="fortune-result" id="fortune-result">
+        <!-- 表向き -->
+        <div class="fortune-card">
+          <div class="fortune-card__zodiac" id="fr-zodiac"></div>
+          <div class="fortune-card__type" id="fr-type"></div>
+          <div class="fortune-card__msg" id="fr-msg"></div>
+          <div class="fortune-card__color">ラッキーカラー: <strong id="fr-color"></strong></div>
+        </div>
+
+        <!-- 裏: 営業攻略メモ -->
+        <div class="strategy-panel">
+          <div class="strategy-panel__label">🗝 攻略メモ（担当者専用）</div>
+          <dl>
+            <div class="strategy-row">
+              <dt>決断速度</dt>
+              <dd id="sr-decision"></dd>
+            </div>
+            <div class="strategy-row">
+              <dt>刺さる話法</dt>
+              <dd id="sr-style"></dd>
+            </div>
+            <div class="strategy-row">
+              <dt>タブー</dt>
+              <dd id="sr-taboo"></dd>
+            </div>
+            <div class="strategy-row">
+              <dt>ヒント</dt>
+              <dd id="sr-hint"></dd>
+            </div>
+          </dl>
+          <div class="strategy-keywords" id="sr-keywords"></div>
+        </div>
+
+        <button class="btn-modal-save" id="btn-fortune-save" type="button">
+          ✓ 攻略メモを保存
+        </button>
+      </div>
+    </div>
+  </div><!-- /#fortune-modal -->
+
+  <!-- OCR 外部ライブラリ (Tesseract.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <!-- モジュール読み込み（ES Modules） -->
+  <script type="module" src="src/ui/manager.js"></script>
+
+</body>
+
+</html>

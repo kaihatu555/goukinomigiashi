@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>豪鬼の右足 | 管理ダッシュボード</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --panel: #161620;
+            --border: #2a2a3a;
+            --text: #e0e0e0;
+            --text-dim: #999;
+            --gold: #ffd700;
+            --blue: #00bfff;
+            --green: #00e676;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+
+        .session-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .session-item {
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .session-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .session-item.is-active {
+            background: rgba(0, 191, 255, 0.1);
+            border-color: var(--blue);
+        }
+
+        .session-item__title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .session-item__meta {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .empty-state {
+            margin: auto;
+            text-align: center;
+            color: var(--text-dim);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .card h2 {
+            margin: 0 0 20px 0;
+            font-size: 1rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* OCR Detail */
+        .ocr-view {
+            display: flex;
+            gap: 20px;
+        }
+
+        .ocr-thumb {
+            width: 140px;
+            height: 100px;
+            object-fit: cover;
+            background: #000;
+            border-radius: 4px;
+        }
+
+        .ocr-info dl {
+            margin: 0;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 12px;
+            font-size: 0.9rem;
+        }
+
+        .ocr-info dt {
+            color: var(--text-dim);
+        }
+
+        /* Strategy Box */
+        .strategy-item {
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 2px solid var(--gold);
+        }
+
+        .strategy-item label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .strategy-item p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            background: rgba(255, 215, 0, 0.15);
+            color: var(--gold);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Transcript Box */
+        .transcript-box {
+            max-height: 400px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 0.9rem;
+        }
+
+        .transcript-line {
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 4px;
+        }
+
+        .transcript-line .time {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            margin-right: 8px;
+        }
+
+        #detail-view {
+            display: none;
+        }
+
+        #detail-view.is-visible {
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>GOUKI-MIGIASI <span style="font-size:0.8rem; vertical-align:middle; opacity:0.6;">DASHBOARD</span></h1>
+        </div>
+        <div class="session-list" id="session-list">
+            <!-- Session items will be injected here -->
+        </div>
+    </aside>
+
+    <main class="main">
+        <div id="empty-state" class="empty-state">
+            <p>◀ 左側のリストから商談セッションを選択してください</p>
+        </div>
+
+        <div id="detail-view">
+            <header
+                style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h1 id="det-client" style="margin:0 0 8px 0; font-size:2rem;">-</h1>
+                    <div id="det-meta" style="color:var(--text-dim);">-</div>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-success" id="btn-email">📧 お礼メール生成</button>
+                    <button class="btn-success" id="btn-roadmap">📄 提案骨子作成</button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- 顧客プロファイリング -->
+                <section class="card">
+                    <h2>👤 顧客プロファイリング</h2>
+                    <div id="prof-fortune" class="ocr-view" style="margin-bottom: 24px;">
+                        <div class="ocr-info">
+                            <dl>
+                                <dt>生年月日</dt>
+                                <dd id="det-bday">-</dd>
+                                <dt>タイプ</dt>
+                                <dd id="det-type" style="color:var(--gold); font-weight:bold;">-</dd>
+                                <dt>運勢</dt>
+                                <dd id="det-msg">-</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="strategy-item">
+                        <label>刺さる話法</label>
+                        <p id="det-style">-</p>
+                    </div>
+                    <div class="strategy-item">
+                        <label>タブー・注意点</label>
+                        <p id="det-taboo">-</p>
+                    </div>
+                    <div id="det-keywords" class="tag-list"></div>
+                </section>
+
+                <!-- 名刺情報 -->
+                <section class="card">
+                    <h2>📇 名刺データ</h2>
+                    <div class="ocr-view" id="ocr-container">
+                        <img src="" id="det-card-img" class="ocr-thumb" alt="Business Card">
+                        <div class="ocr-info">
+                            <dl>
+                                <dt>会社</dt>
+                                <dd id="det-company">-</dd>
+                                <dt>氏名</dt>
+                                <dd id="det-name">-</dd>
+                                <dt>役職</dt>
+                                <dd id="det-title">-</dd>
+                                <dt>Email</dt>
+                                <dd id="det-email">-</dd>
+                                <dt>Tel</dt>
+                                <dd id="det-phone">-</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 商談ログ（要約） -->
+                <section class="card" style="grid-column: span 2;">
+                    <h2>💬 商談トランスクリプト</h2>
+                    <div class="transcript-box" id="det-transcript">
+                        <!-- Lines -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Engine Result Modal -->
+    <div id="success-modal" class="s-modal">
+        <div class="s-modal__content">
+            <h2 id="s-modal-title">Strategic Output</h2>
+            <div id="s-thinking" class="s-thinking" style="display: none;">
+                <div class="spinner"></div>
+                <p>戦略を練っています...</p>
+            </div>
+            <textarea id="s-result-text" readonly></textarea>
+            <div class="s-modal__actions">
+                <button id="btn-copy">📋 クリップボードにコピー</button>
+                <button id="btn-close-modal">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .btn-success {
+            background: linear-gradient(135deg, var(--gold), #b8860b);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .s-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .s-modal.is-open {
+            display: flex;
+        }
+
+        .s-modal__content {
+            background: var(--panel);
+            border: 1px solid var(--gold);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .s-modal h2 {
+            margin-top: 0;
+            color: var(--gold);
+        }
+
+        #s-result-text {
+            width: 100%;
+            height: 350px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: none;
+            margin: 16px 0;
+        }
+
+        .s-modal__actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .s-modal__actions button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+
+        #btn-copy {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        #btn-close-modal {
+            background: #333;
+            color: #fff;
+        }
+
+        .s-thinking {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 215, 0, 0.1);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+
+    <script type="module" src="dashboard.js"></script>
+</body>
+
+</html>
